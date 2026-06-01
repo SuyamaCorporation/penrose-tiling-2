@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ペンローズ・タイリング — アプリ工場 #228</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation: fadeIn 0.4s ease both; }
+  #svgWrap { overflow: hidden; cursor: grab; touch-action: none; }
+  #svgWrap:active { cursor: grabbing; }
+  svg { user-select: none; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-amber-950 via-indigo-950 to-stone-900 min-h-screen text-slate-100">
+
+<header class="bg-gradient-to-r from-amber-900 via-indigo-900 to-purple-900 shadow-2xl border-b border-amber-700/30">
+  <div class="max-w-5xl mx-auto px-6 py-10">
+    <div class="flex items-center gap-3 mb-3">
+      <span class="text-4xl">⬡</span>
+      <span class="text-sm bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full border border-amber-600/40">アプリ工場 #228</span>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold mb-2 text-amber-100">ペンローズ・タイリング</h1>
+    <p class="text-amber-300/80 text-lg">黄金比が生む非周期的な美しいタイル模様</p>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-8 space-y-6 fade-in">
+
+  <div class="grid md:grid-cols-3 gap-6">
+
+    <!-- SVG Display -->
+    <div class="md:col-span-2 bg-slate-900/70 rounded-2xl shadow-2xl p-4 border border-amber-800/30">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold text-amber-300">🖼 ペンローズ P3 タイリング</h2>
+        <div class="flex gap-2">
+          <button id="resetView" class="text-xs bg-slate-600 hover:bg-slate-500 text-white px-3 py-1.5 rounded-lg transition" aria-label="ビューリセット">🔄 リセット</button>
+          <button id="downloadBtn" class="text-xs bg-amber-700 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg transition" aria-label="画像保存">💾 保存</button>
+        </div>
+      </div>
+      <div id="svgWrap" class="rounded-xl border border-amber-800/30" style="height:440px; background:#0c0818">
+        <svg id="tileSvg" width="100%" height="100%" role="img" aria-label="ペンローズタイリング"></svg>
+      </div>
+      <p class="text-xs text-amber-400/60 mt-2 text-center">ドラッグでパン ／ スクロールでズーム</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="space-y-4">
+      <div class="bg-slate-800/60 rounded-2xl p-4 border border-amber-800/30">
+        <h3 class="font-semibold text-amber-300 mb-4">⚙️ 設定</h3>
+
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1">
+              <label for="genSlider">世代数</label>
+              <span id="genVal" class="text-amber-300 font-bold">4</span>
+            </div>
+            <input id="genSlider" type="range" min="1" max="6" value="4" class="w-full accent-amber-500" aria-label="世代数">
+          </div>
+
+          <div>
+            <label for="thickColor" class="text-xs text-slate-400 block mb-1">太菱形の色</label>
+            <input id="thickColor" type="color" value="#f59e0b" class="w-full h-8 rounded cursor-pointer border-0" aria-label="太菱形の色">
+          </div>
+          <div>
+            <label for="thinColor" class="text-xs text-slate-400 block mb-1">細菱形の色</label>
+            <input id="thinColor" type="color" value="#6366f1" class="w-full h-8 rounded cursor-pointer border-0" aria-label="細菱形の色">
+          </div>
+          <div>
+            <label for="strokeColor" class="text-xs text-slate-400 block mb-1">境界線の色</label>
+            <input id="strokeColor" type="color" value="#0c0818" class="w-full h-8 rounded cursor-pointer border-0" aria-label="境界線の色">
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="text-xs text-slate-400 block mb-2">カラープリセット</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-cp="gold" class="cp-btn text-xs py-1.5 rounded-lg bg-slate-700 hover:bg-amber-800 transition">🌟 ゴールド</button>
+            <button data-cp="ocean" class="cp-btn text-xs py-1.5 rounded-lg bg-slate-700 hover:bg-blue-900 transition">🌊 オーシャン</button>
+            <button data-cp="sakura" class="cp-btn text-xs py-1.5 rounded-lg bg-slate-700 hover:bg-pink-900 transition">🌸 サクラ</button>
+            <button data-cp="forest" class="cp-btn text-xs py-1.5 rounded-lg bg-slate-700 hover:bg-green-900 transition">🌿 フォレスト</button>
+          </div>
+        </div>
+
+        <div id="statsBox" class="mt-4 bg-slate-900/60 rounded-xl p-3 text-xs text-slate-400 space-y-1">
+          <p>太菱形: <span id="thickCount" class="text-amber-300">—</span></p>
+          <p>細菱形: <span id="thinCount" class="text-indigo-300">—</span></p>
+          <p>合計タイル: <span id="totalCount" class="text-slate-300">—</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="bg-slate-800/40 rounded-xl px-5 py-3 border border-amber-800/20 text-xs text-amber-300/70">
+    ペンローズ P3 タイリングは <strong>黄金比 φ = (1+√5)/2 ≈ 1.618</strong> を持つ2種類の菱形（36°/72° の太菱形・36°/144° の細菱形）で平面を覆う非周期的タイリングです。
+    deflation（縮小分割）アルゴリズムにより世代を重ねるごとにタイルが精緻化されます。
+  </div>
+</main>
+
+<!-- Hidden canvas for PNG export -->
+<canvas id="exportCanvas" style="display:none"></canvas>
+
+<script>
+const STORAGE_KEY = 'app-factory-penrose-tiling-v1';
+const PHI = (1 + Math.sqrt(5)) / 2;
+const DEG = Math.PI / 180;
+
+let state = {
+  gen: 4,
+  thickColor: '#f59e0b',
+  thinColor: '#6366f1',
+  strokeColor: '#0c0818'
+};
+
+const CP = {
+  gold:   { thick: '#f59e0b', thin: '#6366f1', stroke: '#0c0818' },
+  ocean:  { thick: '#38bdf8', thin: '#0284c7', stroke: '#030718' },
+  sakura: { thick: '#f9a8d4', thin: '#be185d', stroke: '#120010' },
+  forest: { thick: '#4ade80', thin: '#15803d', stroke: '#021208' }
+};
+
+function loadState() {
+  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(s) state={...state,...s}; } catch(e){}
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+// Penrose P3 deflation
+// Triangle types: 'thick' (golden gnomon) and 'thin' (golden triangle)
+// Each triangle represented as [type, A, B, C] where A,B,C are complex numbers
+
+class C {
+  constructor(x, y) { this.x = x; this.y = y; }
+  add(o) { return new C(this.x+o.x, this.y+o.y); }
+  sub(o) { return new C(this.x-o.x, this.y-o.y); }
+  mul(s) { return typeof s === 'number' ? new C(this.x*s, this.y*s) : new C(this.x*s.x - this.y*s.y, this.x*s.y + this.y*s.x); }
+  div(s) { return new C(this.x/s, this.y/s); }
+}
+
+function deflate(triangles) {
+  const result = [];
+  for (const [type, A, B, C] of triangles) {
+    if (type === 'thick') {
+      // Thick (36-72-72) gnomon
+      const P = A.add(B.sub(A).div(PHI));
+      result.push(['thick', C, P, B]);
+      result.push(['thin', P, C, A]);
+    } else {
+      // Thin (36-36-108) triangle
+      const Q = B.add(A.sub(B).div(PHI));
+      const R = B.add(C.sub(B).div(PHI));
+      result.push(['thin', R, C, A]);
+      result.push(['thin', Q, R, B]);
+      result.push(['thick', R, Q, A]);
+    }
+  }
+  return result;
+}
+
+function buildInitialTriangles(cx, cy, r) {
+  const triangles = [];
+  for (let i = 0; i < 10; i++) {
+    const angle1 = (2 * i - 1) * 18 * DEG;
+    const angle2 = (2 * i + 1) * 18 * DEG;
+    const A = new C(cx, cy);
+    const B = new C(cx + r * Math.cos(angle1), cy + r * Math.sin(angle1));
+    const C2 = new C(cx + r * Math.cos(angle2), cy + r * Math.sin(angle2));
+    const type = i % 2 === 0 ? 'thin' : 'thick';
+    triangles.push([type, A, B, C2]);
+  }
+  return triangles;
+}
+
+let viewX = 0, viewY = 0, viewScale = 1;
+let isDragging = false, dragStart = null;
+
+function render() {
+  const wrap = document.getElementById('svgWrap');
+  const W = wrap.clientWidth || 600;
+  const H = wrap.clientHeight || 440;
+
+  let triangles = buildInitialTriangles(W/2, H/2, Math.min(W,H) * 0.52);
+  for (let i = 0; i < state.gen; i++) triangles = deflate(triangles);
+
+  const svg = document.getElementById('tileSvg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // Group for pan/zoom
+  let g = svg.querySelector('g.main');
+  if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg','g'); g.classList.add('main'); svg.innerHTML=''; svg.appendChild(g); }
+  g.innerHTML = '';
+  g.setAttribute('transform', `translate(${viewX},${viewY}) scale(${viewScale})`);
+
+  // Background
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('x',(-W)); bg.setAttribute('y',(-H));
+  bg.setAttribute('width', W*4); bg.setAttribute('height', H*4);
+  bg.setAttribute('fill', '#0c0818');
+  g.appendChild(bg);
+
+  let thickCount = 0, thinCount = 0;
+
+  // Build rhombuses: each pair of same-apex triangles = 1 rhombus
+  // For simplicity render each triangle as half-rhombus with shared edge
+  for (const [type, A, B, Cv] of triangles) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    const pts = `${A.x},${A.y} ${B.x},${B.y} ${Cv.x},${Cv.y}`;
+    path.setAttribute('points', pts);
+    path.setAttribute('fill', type === 'thick' ? state.thickColor : state.thinColor);
+    path.setAttribute('stroke', state.strokeColor);
+    path.setAttribute('stroke-width', '0.5');
+    g.appendChild(path);
+    if (type === 'thick') thickCount++; else thinCount++;
+  }
+
+  document.getElementById('thickCount').textContent = thickCount.toLocaleString();
+  document.getElementById('thinCount').textContent = thinCount.toLocaleString();
+  document.getElementById('totalCount').textContent = (thickCount+thinCount).toLocaleString();
+}
+
+// Pan & Zoom
+const wrap = document.getElementById('svgWrap');
+wrap.addEventListener('mousedown', e => { isDragging=true; dragStart={x:e.clientX-viewX, y:e.clientY-viewY}; });
+window.addEventListener('mouseup', () => isDragging=false);
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  viewX = e.clientX - dragStart.x; viewY = e.clientY - dragStart.y;
+  document.querySelector('g.main')?.setAttribute('transform',`translate(${viewX},${viewY}) scale(${viewScale})`);
+});
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  viewScale = Math.max(0.2, Math.min(10, viewScale * factor));
+  document.querySelector('g.main')?.setAttribute('transform',`translate(${viewX},${viewY}) scale(${viewScale})`);
+}, {passive: false});
+
+document.getElementById('resetView').addEventListener('click', () => {
+  viewX=0; viewY=0; viewScale=1; render();
+});
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const svg = document.getElementById('tileSvg');
+  const svgData = new XMLSerializer().serializeToString(svg);
+  const canvas = document.getElementById('exportCanvas');
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  canvas.width = w*2; canvas.height = h*2;
+  const img = new Image();
+  img.onload = () => {
+    canvas.getContext('2d').drawImage(img,0,0,w*2,h*2);
+    const a = document.createElement('a');
+    a.download = `penrose-gen${state.gen}.png`;
+    a.href = canvas.toDataURL('image/png'); a.click();
+  };
+  img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+});
+
+document.getElementById('genSlider').addEventListener('input', e => {
+  state.gen = parseInt(e.target.value);
+  document.getElementById('genVal').textContent = state.gen;
+  render(); saveState();
+});
+document.getElementById('thickColor').addEventListener('input', e => { state.thickColor=e.target.value; render(); saveState(); });
+document.getElementById('thinColor').addEventListener('input', e => { state.thinColor=e.target.value; render(); saveState(); });
+document.getElementById('strokeColor').addEventListener('input', e => { state.strokeColor=e.target.value; render(); saveState(); });
+
+document.querySelectorAll('.cp-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = CP[btn.dataset.cp]; if(!p) return;
+    state.thickColor=p.thick; state.thinColor=p.thin; state.strokeColor=p.stroke;
+    document.getElementById('thickColor').value=p.thick;
+    document.getElementById('thinColor').value=p.thin;
+    document.getElementById('strokeColor').value=p.stroke;
+    render(); saveState();
+  });
+});
+
+// Touch pan
+let touchStart = null;
+wrap.addEventListener('touchstart', e => { if(e.touches.length===1) touchStart={x:e.touches[0].clientX-viewX,y:e.touches[0].clientY-viewY}; });
+wrap.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if(e.touches.length===1 && touchStart) {
+    viewX=e.touches[0].clientX-touchStart.x; viewY=e.touches[0].clientY-touchStart.y;
+    document.querySelector('g.main')?.setAttribute('transform',`translate(${viewX},${viewY}) scale(${viewScale})`);
+  }
+},{passive:false});
+
+loadState();
+document.getElementById('genSlider').value = state.gen;
+document.getElementById('genVal').textContent = state.gen;
+document.getElementById('thickColor').value = state.thickColor;
+document.getElementById('thinColor').value = state.thinColor;
+document.getElementById('strokeColor').value = state.strokeColor;
+render();
+</script>
+</body>
+</html>
